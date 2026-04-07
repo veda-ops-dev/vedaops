@@ -1,0 +1,29 @@
+{
+  "name": "@vedaops/v-forge",
+  "version": "0.0.1",
+  "private": true,
+  "description": "V Forge — execution truth service",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@vedaops/shared-contracts": "workspace:*",
+    "@vedaops/activity-trail": "workspace:*",
+    "@vedaops/shared-runtime": "workspace:*",
+    "pg": "^8.11.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.0",
+    "typescript": "^5.4.0"
+  }
+}

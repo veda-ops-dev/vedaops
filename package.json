@@ -1,0 +1,27 @@
+{
+  "name": "vedaops",
+  "version": "0.0.1",
+  "private": true,
+  "description": "VedaOps — desktop application implementing the V Ecosystem (Project V, VEDA, V Forge)",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "scripts": {
+    "install:all": "pnpm install",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "pnpm -r run lint",
+    "test": "pnpm -r run test",
+    "test:hammer": "pnpm --filter './tests/hammer/**' run test",
+    "migrate": "tsx infra/migrations/run-migrations.ts",
+    "hammer:validate-activity-record": "tsx tests/hammer/validate-activity-record.hammer.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "pg": "^8.11.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

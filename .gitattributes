@@ -1,0 +1,23 @@
+# Enforce LF line endings for all text files in the repo.
+# This keeps line endings consistent across Windows and Unix contributors.
+
+* text=auto eol=lf
+
+# Explicitly mark binary files as binary so git does not attempt line-ending conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.zip binary
+*.tar binary
+*.gz binary
+*.sqlite binary
+*.sqlite3 binary
+*.db binary
