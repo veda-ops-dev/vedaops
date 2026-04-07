@@ -3,9 +3,15 @@
  *
  * V Forge service exports.
  *
- * Phase 3 exports only the infrastructure layer needed by the MVP slice.
- * Application-layer and domain-layer exports are added in Phase 4.
+ * Infrastructure layer (Phase 3):
+ *   writeActivityRecord, createTask, updateTaskLifecycleState, getTaskById,
+ *   createExecutionReturn, updateExecutionReturnDeliveryState, getExecutionReturnById
+ *
+ * Application layer (Phase 4):
+ *   confirmHandoff, createTaskMvp, emitExecutionReturn
  */
+
+// ── Infrastructure layer ──────────────────────────────────────────────────────
 
 export { writeActivityRecord } from "./infrastructure/write-activity-record.js";
 export {
@@ -26,3 +32,29 @@ export type {
   CreateExecutionReturnInput,
   UpdateExecutionReturnDeliveryStateInput,
 } from "./infrastructure/execution-return-repository.js";
+
+// ── Application layer (Phase 4) ───────────────────────────────────────────────
+
+export {
+  confirmHandoff,
+} from "./application/confirm-handoff.js";
+export type {
+  ConfirmHandoffInput,
+  ConfirmHandoffResult,
+} from "./application/confirm-handoff.js";
+
+export {
+  createTaskMvp,
+} from "./application/create-task.js";
+export type {
+  CreateTaskInput as CreateTaskMvpInput,
+  CreateTaskResult,
+} from "./application/create-task.js";
+
+export {
+  emitExecutionReturn,
+} from "./application/emit-execution-return.js";
+export type {
+  EmitExecutionReturnInput,
+  EmitExecutionReturnResult,
+} from "./application/emit-execution-return.js";

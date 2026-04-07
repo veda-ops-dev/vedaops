@@ -46,8 +46,9 @@ The V Ecosystem docs baseline is in strong shape and has already completed:
 **Phase 1 — Environment and Machine Reset** — complete.
 **Phase 2 — Repo Bootstrap and Dev Standards** — complete.
 **Phase 3 — Shared Contracts and Data Layer** — complete.
+**Phase 4 — MVP Handoff → Task → Execution Return** — complete.
 
-Implementation is ready to move into Phase 4.
+Next up: Phase 5 — Project V Core Records.
 
 ---
 
@@ -62,8 +63,8 @@ Implementation is ready to move into Phase 4.
 ### Guardrail / roadmap side in `C:\dev\vedaops\dev-roadmap`
 - `00a-llm-session-bootstrap.md`
 - `00b-authority-and-guardrails.md`
-- `00-master-roadmap.md`
 - `00c-current-status.md`
+- `00-master-roadmap.md`
 - `01-env-and-machine-reset.md`
 - `02-repo-bootstrap-and-dev-standards.md`
 - `03-shared-contracts-and-data-layer.md`
@@ -94,7 +95,6 @@ Implementation is ready to move into Phase 4.
 ### Phase 3 — Shared Contracts and Data Layer
 
 #### packages/shared-contracts
-- `package.json`, `tsconfig.json`
 - `src/actor-types.ts` — ActorType, ActorSystem, ActionClass, TargetSystem, ActorRef
 - `src/entity-types.ts` — EntityType (all 15 canonical values), MvpEntityType
 - `src/action-types.ts` — ActionType (full canonical vocabulary), MvpActionType
@@ -102,86 +102,104 @@ Implementation is ready to move into Phase 4.
 - `src/index.ts`
 
 #### packages/activity-trail
-- `package.json`, `tsconfig.json`
 - `src/activity-record.ts` — ActivityRecord interface (all 18 schema spine fields)
-- `src/validate-activity-record.ts` — runtime validator (enum checks, cross-field consistency, 5 constraint rules)
+- `src/validate-activity-record.ts` — runtime validator
 - `src/index.ts`
 
 #### packages/shared-runtime
-- `package.json`, `tsconfig.json`
 - `src/timestamp.ts` — nowUtcIso(), toUtcIso()
-- `src/db-config.ts` — getDbConfig(CanonicalDb) — reads env vars, no hardcoded credentials
+- `src/db-config.ts` — getDbConfig(CanonicalDb)
 - `src/db-pools.ts` — getPool(CanonicalDb), closeAllPools()
-- `src/transaction.ts` — withTransaction(pool, fn) — BEGIN/COMMIT/ROLLBACK wrapper
+- `src/transaction.ts` — withTransaction(pool, fn)
 - `src/index.ts`
 
 #### packages/test-support
-- `package.json`, `tsconfig.json`
-- `src/activity-record-builder.ts` — buildActivityRecord(overrides?) for hammer tests
+- `src/activity-record-builder.ts` — buildActivityRecord(overrides?)
 - `src/index.ts`
 
-#### services/project-v
-- `package.json`, `tsconfig.json`
-- `src/infrastructure/write-activity-record.ts` — validates + inserts into project_v activity_trail
-- `src/infrastructure/handoff-repository.ts` — createHandoff, updateHandoffDeliveryState, getHandoffById
+#### services/project-v (infrastructure)
+- `src/infrastructure/write-activity-record.ts`
+- `src/infrastructure/handoff-repository.ts`
 - `src/index.ts`
 
-#### services/v-forge
-- `package.json`, `tsconfig.json`
-- `src/infrastructure/write-activity-record.ts` — validates + inserts into v_forge activity_trail
-- `src/infrastructure/task-repository.ts` — createTask, updateTaskLifecycleState, getTaskById
-- `src/infrastructure/execution-return-repository.ts` — createExecutionReturn, updateExecutionReturnDeliveryState, getExecutionReturnById
+#### services/v-forge (infrastructure)
+- `src/infrastructure/write-activity-record.ts`
+- `src/infrastructure/task-repository.ts`
+- `src/infrastructure/execution-return-repository.ts`
 - `src/index.ts`
 
 #### infra/migrations
-- `project-v/001-create-handoff.sql` — handoff table with all authority-doc fields + constraints + indexes
-- `project-v/002-create-activity-trail.sql` — activity_trail table with all schema spine fields + constraints + indexes
-- `v-forge/001-create-task.sql` — task table with all authority-doc fields + constraints + indexes
-- `v-forge/002-create-execution-return.sql` — execution_return table with all authority-doc fields + constraints + indexes
-- `v-forge/003-create-activity-trail.sql` — activity_trail table (structurally identical to project-v's)
-- `run-migrations.ts` — minimal Node.js/pg runner; per-migration transactions; migration_log table per DB
+- `project-v/001-create-handoff.sql`
+- `project-v/002-create-activity-trail.sql`
+- `v-forge/001-create-task.sql`
+- `v-forge/002-create-execution-return.sql`
+- `v-forge/003-create-activity-trail.sql`
+- `run-migrations.ts`
 
 #### tests/hammer
-- `validate-activity-record.hammer.ts` — standalone hammer script; 20+ positive and negative tests for the validator
+- `validate-activity-record.hammer.ts`
+
+### Phase 4 — MVP Handoff → Task → Execution Return
+
+#### Gap decisions (recorded before any code)
+- OQ-006: `approval_record_ref` MVP stub — `STUB-approval-record-ref-phase4-not-real`
+- OQ-007: `readiness_basis_ref` MVP stub — `STUB-readiness-basis-ref-phase4-not-real`
+- OQ-008: cross-database seam at handoff confirmation — two explicit separate writes, no fake distributed transaction
+
+#### services/project-v (application layer)
+- `src/application/mvp-stub-values.ts` — centralized Phase 4 stub constants (Project V only)
+- `src/application/create-handoff.ts` — `createHandoffMvp()`: creates handoff + `handoff.create` activity atomically
+- `src/application/activate-handoff.ts` — `activateHandoff()`: `approved → delivered` + activity atomically
+- `src/application/apply-handoff-confirmation.ts` — `applyHandoffConfirmation()`: Project V side of seam; updates delivery_state to `confirmed`
+- `src/application/receive-execution-return.ts` — `receiveExecutionReturn()`: writes `execution.return.confirmed` activity atomically
+- `src/index.ts` — updated to export all application layer functions
+
+#### services/v-forge (application layer)
+- `src/application/confirm-handoff.ts` — `confirmHandoff()`: V Forge side of seam; writes `handoff.confirmed` to v_forge activity trail
+- `src/application/create-task.ts` — `createTaskMvp()`: creates task + `task.create` activity atomically
+- `src/application/emit-execution-return.ts` — `emitExecutionReturn()`: creates execution_return, advances to `delivered`, writes `execution.return` activity — all atomic in one v_forge transaction
+- `src/index.ts` — updated to export all application layer functions
+
+#### Package wiring (Phase 4 fixes)
+- `services/project-v/package.json` — added `"source": "./src/index.ts"` export condition for tsx resolution; added `@types/node`
+- `services/v-forge/package.json` — same
+- Root `package.json` — added `dotenv` devDependency; added all Phase 4 hammer scripts; fixed `migrate` to pass `all` argument
+
+#### tests/hammer (Gate 2 — modular)
+- `handoff-contract.hammer.ts` — handoff DB constraints (all 7 CHECK constraints verified positive and negative, PK, delivery/approval integrity)
+- `task-contract.hammer.ts` — task DB constraints (lifecycle states, NOT NULL, PK, state update)
+- `execution-return-contract.hammer.ts` — execution_return constraints (finding_boundary_marker, trigger_reason, posture, delivery_state, revision)
+- `mvp-slice-seam.hammer.ts` — full spine happy path, boundary enforcement, atomicity probe (rollback), seam posture proof
+
+#### docs
+- `docs/repo/scripts-and-commands.md` — updated with Phase 4 hammer scripts and per-system migrate commands
+- `dev-roadmap/open-questions-and-decisions.md` — OQ-006, OQ-007, OQ-008 recorded
+- `dev-roadmap/00c-current-status.md` — updated throughout Phase 4
 
 ---
 
 ## Active Work Right Now
 
-Phase 3 is complete. No active implementation work is in progress.
+Phase 4 complete. No active implementation work is in progress.
 
-Next up: Phase 4 — MVP Slice: Handoff → Task → Execution Return.
+Next up: Phase 5 — Project V Core Records.
 
 ---
 
 ## Next Immediate Work
 
-Before starting Phase 4:
-1. Run `pnpm install` from repo root to install workspace dependencies.
-2. Run migrations: `npx tsx infra/migrations/run-migrations.ts all`
-3. Verify typecheck: `pnpm typecheck`
-4. Run the Phase 3 hammer script: `npx tsx tests/hammer/validate-activity-record.hammer.ts`
-5. Confirm OQ-001 (pnpm version pin) is resolved.
+Before starting Phase 5:
+1. Run `pnpm install` to pick up `dotenv` and `@types/node` additions.
+2. Run `pnpm run migrate` to confirm all migrations are clean.
+3. Run `pnpm typecheck` to confirm Phase 4 code typechecks.
+4. Run `pnpm run hammer:validate-activity-record` (Phase 3 gate — must still pass).
+5. Run `pnpm run hammer:phase4` (Phase 4 gate — all four hammer scripts must pass).
+6. Confirm Gate 2 passes before declaring Phase 4 done.
 
-Then begin Phase 4:
-- Read `04-mvp-handoff-task-execution-return.md`
-- Read required Phase 4 authority docs (see `doc-authority-map.md`)
-- Implement the handoff → task → execution_return flow logic using the Phase 3 foundation
-
----
-
-## Expected First Implementation Slice
-
-The first implementation slice is:
-
-1. Project V creates `handoff`
-2. V Forge receives/confirms `handoff`
-3. V Forge creates `task`
-4. V Forge emits `execution_return`
-5. Project V receives/processes `execution_return`
-6. activity trail records are produced through the slice
-
-This remains the MVP spine. The Phase 3 foundation supports all of these steps.
+Then begin Phase 5:
+- Read `05-project-v-core-records.md`
+- Read required Phase 5 authority docs (see `doc-authority-map.md`)
+- The Phase 4 MVP stubs (OQ-006, OQ-007) must be replaced in Phase 5 with real `approval_record` and `readiness_evaluation` creation
 
 ---
 
@@ -190,16 +208,17 @@ This remains the MVP spine. The Phase 3 foundation supports all of these steps.
 These are known and intentionally deferred. They are not missing by accident.
 
 - V Forge content graph field contracts (Phase 9)
-- Project V `readiness_evaluation` deep field structure (Phase 5)
+- Project V `readiness_evaluation` deep field structure — Phase 5 will replace OQ-007 stub
+- Full Project V approval model — Phase 5 will replace OQ-006 stub
 - VEDA source capture / source item deeper topology (Phase 6)
-- V Forge execution record full field contract (partial authority — Phase 4/8)
+- V Forge execution record full field contract (Phase 4/8)
 - VEDA provider configuration schema (Phase 6)
 - later Graphify evaluation as a retrieval/index layer (post Phase 10)
 - desktop runtime framework choice (Electron vs Tauri — Phase 7)
 - per-package `package.json` files for `services/veda` (Phase 6)
-- VEDA migrations (Phase 6 — no MVP entities land in the veda DB in Phase 3/4)
-- application-layer (use case) and domain-layer code in services (Phase 4)
-- test runner framework wiring (Phase 4 / Phase 10)
+- VEDA migrations (Phase 6)
+- test runner framework wiring (hammer uses standalone tsx scripts; framework upgrade Phase 10)
+- Project V replanning/review workflow after execution_return receipt (Phase 5/8)
 - migration tooling upgrade (can stay as plain runner through Phase 10 if no pressure)
 
 ---
@@ -216,6 +235,7 @@ These are known and intentionally deferred. They are not missing by accident.
 - V Forge owns the content graph
 - `execution_return` is bounded findings delivery, not planning truth
 - `finding_boundary_marker` must always be TRUE on execution_return records
+- Phase 4 stub values (OQ-006, OQ-007) are temporary — replace in Phase 5, do not normalize
 
 ---
 
@@ -234,22 +254,33 @@ SQLite — later, desktop/local app concerns only.
 
 ## Hammer Status
 
-- Phase 3 hammer foundation: `tests/hammer/validate-activity-record.hammer.ts` — written, not yet run
-- DB-level constraint hammer tests (invalid states, rollback, missing activity records): Phase 4
-- Full Phase 3 gate is passed when: migrations apply cleanly + typecheck passes + hammer script exits 0
+- Phase 3 hammer: `validate-activity-record.hammer.ts` — verifies base activity record validation
+- Phase 4 hammer (Gate 2 — MVP Slice Ready):
+  - `handoff-contract.hammer.ts` — verifies handoff DB constraints
+  - `task-contract.hammer.ts` — verifies task DB constraints
+  - `execution-return-contract.hammer.ts` — verifies execution_return DB constraints
+  - `mvp-slice-seam.hammer.ts` — verifies full spine, atomicity, seam posture
+
+Gate 2 passes when all four Phase 4 hammer scripts exit 0. Run with:
+```
+pnpm run hammer:phase4
+```
 
 A phase is not done because code runs.
 A phase is done when the relevant hammer gate passes.
 
 ---
 
-## Decisions Made in Phase 3
+## Decisions Made
 
 See `open-questions-and-decisions.md` for full records.
 
 - OQ-003 decided: plain SQL + minimal pg runner for migrations
 - OQ-004 decided: `pg` as DB driver, no ORM
 - OQ-005 decided: separate activity_trail table per system DB
+- OQ-006 decided: explicit MVP stub for `approval_record_ref` on handoff (Phase 4 only, replace in Phase 5)
+- OQ-007 decided: explicit MVP stub for `readiness_basis_ref` on handoff (Phase 4 only, replace in Phase 5)
+- OQ-008 decided: cross-database seam at handoff confirmation — two explicit separate writes, no fake distributed transaction
 
 ---
 

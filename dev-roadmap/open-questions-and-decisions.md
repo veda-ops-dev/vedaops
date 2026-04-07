@@ -79,6 +79,33 @@ Each entry uses this shape:
 - **Date opened:** 2026-04-07
 - **Date resolved:** 2026-04-07
 
+### OQ-006 — MVP stub value for approval_record_ref on handoff
+- **Status:** decided
+- **Phase:** Phase 4
+- **Type:** partial-authority-gap
+- **Question:** `project-v-schema-authority.md` defines `approval_record_ref` as a required non-nullable field on the handoff entity. It references a real `approval_record` entity. The `approval_record` entity is a Phase 5 concern; the full approval model is not implemented in Phase 4. The DB column is `TEXT NOT NULL` (no FK constraint, so a stub value satisfies the constraint). Without a real `approval_record_ref`, the MVP spine cannot be run.
+- **Resolution:** Use an explicit, obviously-temporary stub value for `approval_record_ref` in MVP handoff creation. The stub value is centralized in `services/project-v/src/application/mvp-stub-values.ts` (a single file, clearly named, clearly scoped to Phase 4 MVP posture). The stub value is `"STUB-approval-record-ref-phase4-not-real"` — unambiguously not a real entity identifier. This satisfies the DB `NOT NULL` constraint and allows the MVP spine to be proven without implementing the approval model. The stub file is deleted and replaced with real approval_record creation in Phase 5. V Forge does not see or interpret this stub value. The stub decision is local to Project V handoff creation posture.
+- **Date opened:** 2026-04-07
+- **Date resolved:** 2026-04-07
+
+### OQ-007 — MVP stub value for readiness_basis_ref on handoff
+- **Status:** decided
+- **Phase:** Phase 4
+- **Type:** partial-authority-gap
+- **Question:** `project-v-schema-authority.md` defines `readiness_basis_ref` as a required non-nullable field on the handoff entity. It references a `readiness_evaluation` entity. The `readiness_evaluation` entity field contract is partially specified and deferred (noted in `00c-current-status.md`). Without a real `readiness_basis_ref`, the MVP spine cannot be run. The DB column is `TEXT NOT NULL` (no FK constraint).
+- **Resolution:** Same pattern as OQ-006. Use the obvious stub value `"STUB-readiness-basis-ref-phase4-not-real"` centralized in the same `services/project-v/src/application/mvp-stub-values.ts` file. Clearly scoped to Phase 4 MVP posture. Replaced with real `readiness_evaluation` creation when that entity is implemented. V Forge does not see or interpret this stub value. Stub decision is local to Project V handoff creation.
+- **Date opened:** 2026-04-07
+- **Date resolved:** 2026-04-07
+
+### OQ-008 — Cross-database atomicity boundary at the handoff confirmation seam
+- **Status:** decided
+- **Phase:** Phase 4
+- **Type:** implementation-detail
+- **Question:** V Forge confirming a handoff involves two separate actions: (a) V Forge writes `handoff.confirmed` to `v_forge.activity_trail`, (b) Project V updates the `handoff.delivery_state` to `confirmed` in `project_v.handoff`. These are different databases with different pools. A single atomic DB transaction cannot span both.
+- **Resolution:** The two writes are explicitly separate. V Forge's `confirm-handoff` application function performs an atomic write within the `v_forge` DB (activity record + any V Forge state). Project V's `apply-handoff-confirmation` function performs a separate atomic write within the `project_v` DB (handoff state update + Project V activity record). Neither pretends cross-DB atomicity exists. The seam is the activity trail records — if V Forge's record is written and Project V's update fails, the discrepancy is detectable from the activity trail. This matches the correct seam posture from the interface doc: delivery and receipt are distinct phases owned by distinct systems. No distributed transaction is faked.
+- **Date opened:** 2026-04-07
+- **Date resolved:** 2026-04-07
+
 ---
 
 ## Deferred Items

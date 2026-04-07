@@ -4,13 +4,10 @@
   "private": true,
   "description": "V Forge — execution truth service",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    }
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -23,6 +20,7 @@
     "pg": "^8.11.0"
   },
   "devDependencies": {
+    "@types/node": "^20.0.0",
     "@types/pg": "^8.11.0",
     "typescript": "^5.4.0"
   }

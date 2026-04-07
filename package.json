@@ -12,11 +12,18 @@
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm -r run lint",
     "test": "pnpm -r run test",
-    "test:hammer": "pnpm --filter './tests/hammer/**' run test",
-    "migrate": "tsx infra/migrations/run-migrations.ts",
-    "hammer:validate-activity-record": "tsx tests/hammer/validate-activity-record.hammer.ts"
+    "migrate": "tsx infra/migrations/run-migrations.ts all",
+    "migrate:project-v": "tsx infra/migrations/run-migrations.ts project-v",
+    "migrate:v-forge": "tsx infra/migrations/run-migrations.ts v-forge",
+    "hammer:validate-activity-record": "tsx tests/hammer/validate-activity-record.hammer.ts",
+    "hammer:handoff-contract": "tsx tests/hammer/handoff-contract.hammer.ts",
+    "hammer:task-contract": "tsx tests/hammer/task-contract.hammer.ts",
+    "hammer:execution-return-contract": "tsx tests/hammer/execution-return-contract.hammer.ts",
+    "hammer:mvp-slice-seam": "tsx tests/hammer/mvp-slice-seam.hammer.ts",
+    "hammer:phase4": "tsx tests/hammer/handoff-contract.hammer.ts && tsx tests/hammer/task-contract.hammer.ts && tsx tests/hammer/execution-return-contract.hammer.ts && tsx tests/hammer/mvp-slice-seam.hammer.ts"
   },
   "devDependencies": {
+    "dotenv": "^16.4.0",
     "tsx": "^4.7.0",
     "typescript": "^5.4.0"
   },

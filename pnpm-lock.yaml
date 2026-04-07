@@ -12,6 +12,9 @@ importers:
         specifier: ^8.11.0
         version: 8.20.0
     devDependencies:
+      dotenv:
+        specifier: ^16.4.0
+        version: 16.6.1
       tsx:
         specifier: ^4.7.0
         version: 4.21.0
@@ -41,6 +44,9 @@ importers:
         specifier: ^8.11.0
         version: 8.20.0
     devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
       '@types/pg':
         specifier: ^8.11.0
         version: 8.20.0
@@ -82,6 +88,9 @@ importers:
         specifier: ^8.11.0
         version: 8.20.0
     devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
       '@types/pg':
         specifier: ^8.11.0
         version: 8.20.0
@@ -104,6 +113,9 @@ importers:
         specifier: ^8.11.0
         version: 8.20.0
     devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
       '@types/pg':
         specifier: ^8.11.0
         version: 8.20.0
@@ -272,11 +284,12 @@ packages:
   '@types/node@20.19.39':
     resolution: {integrity: sha512-orrrD74MBUyK8jOAD/r0+lfa1I2MO6I+vAkmAWzMYbCcgrN4lCrmK52gRFQq/JRxfYPfonkr4b0jcY7Olqdqbw==}
 
-  '@types/node@25.5.2':
-    resolution: {integrity: sha512-tO4ZIRKNC+MDWV4qKVZe3Ql/woTnmHDr5JD8UI5hn2pwBrHEwOEMZK7WlNb5RKB6EoJ02gwmQS9OrjuFnZYdpg==}
-
   '@types/pg@8.20.0':
     resolution: {integrity: sha512-bEPFOaMAHTEP1EzpvHTbmwR8UsFyHSKsRisLIHVMXnpNefSbGA1bD6CVy+qKjGSqmZqNqBDV2azOBo8TgkcVow==}
+
+  dotenv@16.6.1:
+    resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
+    engines: {node: '>=12'}
 
   esbuild@0.27.7:
     resolution: {integrity: sha512-IxpibTjyVnmrIQo5aqNpCgoACA/dTKLTlhMHihVHhdkxKyPO1uBBthumT0rdHmcsk9uMonIWS0m4FljWzILh3w==}
@@ -360,9 +373,6 @@ packages:
 
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
-
-  undici-types@7.18.2:
-    resolution: {integrity: sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w==}
 
   xtend@4.0.2:
     resolution: {integrity: sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ==}
@@ -452,15 +462,13 @@ snapshots:
     dependencies:
       undici-types: 6.21.0
 
-  '@types/node@25.5.2':
-    dependencies:
-      undici-types: 7.18.2
-
   '@types/pg@8.20.0':
     dependencies:
-      '@types/node': 25.5.2
+      '@types/node': 20.19.39
       pg-protocol: 1.13.0
       pg-types: 2.2.0
+
+  dotenv@16.6.1: {}
 
   esbuild@0.27.7:
     optionalDependencies:
@@ -557,7 +565,5 @@ snapshots:
   typescript@5.9.3: {}
 
   undici-types@6.21.0: {}
-
-  undici-types@7.18.2: {}
 
   xtend@4.0.2: {}
